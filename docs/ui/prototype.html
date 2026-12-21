@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<!-- Assumption: Provisioned accounts are simulated with fictional credentials. Browser storage demonstrates task persistence, not server-side security. -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee To-Do List</title>
+<style>
+:root {
+  color-scheme: light;
+  --color-bg: light-dark(#f6f8f7, #131917);
+  --color-surface: light-dark(#ffffff, #1a231f);
+  --color-text: light-dark(#172822, #ebf4ef);
+  --color-muted: light-dark(#4e645a, #afc1b7);
+  --color-divider: light-dark(#cddbd3, #3a5045);
+  --color-control: light-dark(#798f84, #758d80);
+  --color-panel: light-dark(#13372d, #0e2a22);
+  --color-panel-text: light-dark(#f1fbf6, #ebf9f2);
+  --color-panel-muted: light-dark(#b6d7c9, #a9cbbd);
+  --color-panel-line: light-dark(#3b6d5d, #345f50);
+  --color-panel-art: light-dark(#87d5b3, #88c9ad);
+  --color-accent-100: light-dark(#e4f4ed, #1b3d31);
+  --color-accent-200: light-dark(#c9eadd, #24523e);
+  --color-accent-300: light-dark(#a4deca, #306c52);
+  --color-accent-400: light-dark(#69bea1, #5f9d80);
+  --color-accent-500: light-dark(#176650, #92ddbc);
+  --color-accent-600: light-dark(#135b47, #a4e6cb);
+  --color-accent-700: light-dark(#104a3b, #b9ecd6);
+  --color-accent-800: light-dark(#103b30, #c8f4e1);
+  --color-accent-900: light-dark(#0c2c24, #e4fbf0);
+  --color-success-100: light-dark(#e6f3e9, #233a2a);
+  --color-success-200: light-dark(#cce8d4, #2e5038);
+  --color-success-300: light-dark(#add9b9, #406847);
+  --color-success-400: light-dark(#77be8b, #639e71);
+  --color-success-500: light-dark(#24613c, #8dd2a0);
+  --color-success-600: light-dark(#215438, #a1dcb0);
+  --color-success-700: light-dark(#194730, #b9e6c5);
+  --color-success-800: light-dark(#173b28, #d0eed8);
+  --color-success-900: light-dark(#102c1e, #e9f8ed);
+  --color-error-100: light-dark(#fcebec, #41272b);
+  --color-error-200: light-dark(#f8d5d8, #64353d);
+  --color-error-300: light-dark(#f1b8bf, #824852);
+  --color-error-400: light-dark(#e48391, #bb727f);
+  --color-error-500: light-dark(#a83247, #f2a5b0);
+  --color-error-600: light-dark(#933042, #f5b9c1);
+  --color-error-700: light-dark(#7a2736, #f9ccd3);
+  --color-error-800: light-dark(#64202d, #fbdce0);
+  --color-error-900: light-dark(#491821, #fff0f2);
+  --color-warning-100: light-dark(#fff2dc, #3a3020);
+  --color-warning-200: light-dark(#f9e1b0, #504027);
+  --color-warning-300: light-dark(#efce85, #69552d);
+  --color-warning-400: light-dark(#d7ac55, #998044);
+  --color-warning-500: light-dark(#75550e, #e5c27c);
+  --color-warning-600: light-dark(#685015, #ebcd92);
+  --color-warning-700: light-dark(#533e10, #f2d9a8);
+  --color-warning-800: light-dark(#43320e, #f6e4bd);
+  --color-warning-900: light-dark(#322409, #fff4df);
+  --color-info-100: light-dark(#e9effc, #26334b);
+  --color-info-200: light-dark(#d6e4fa, #314564);
+  --color-info-300: light-dark(#b7d0f3, #455b84);
+  --color-info-400: light-dark(#88b0e5, #6f8ab9);
+  --color-info-500: light-dark(#305a91, #a5c5f5);
+  --color-info-600: light-dark(#294e80, #b9d1f7);
+  --color-info-700: light-dark(#24436a, #c8dcfa);
+  --color-info-800: light-dark(#1d3656, #dce8fc);
+  --color-info-900: light-dark(#152640, #eef4ff);
+  --color-accent: var(--color-accent-500);
+  --color-success: var(--color-success-500);
+  --color-error: var(--color-error-500);
+  --color-warning: var(--color-warning-500);
+  --color-info: var(--color-info-500);
+  --color-on-accent: light-dark(#ffffff, #112a21);
+  --color-shadow: light-dark(#163b2e, #050b08);
+  --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-heading-weight: 600;
+  --size-h1: 2.625rem; --size-h2: 2rem; --size-h3: 1.5625rem;
+  --size-h4: 1.25rem; --size-h5: 1rem; --size-h6: .8125rem;
+  --size-body: .9375rem; --size-control: .875rem; --size-card-title: 1.0625rem;
+  --size-label: .75rem; --size-caption: .6875rem; --size-kicker: .625rem;
+  --space-1: 4.6px; --space-2: 9.2px; --space-3: 13.8px; --space-4: 18.4px;
+  --space-6: 27.6px; --space-8: 36.8px;
+  --margin-mobile: 16px; --margin-tablet: 24px; --margin-desktop: 32px;
+  --gutter-mobile: 16px; --gutter-wide: 24px;
+  --radius-sm: 2px; --radius-md: 4px; --radius-lg: 7px;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--color-shadow) 14%, transparent);
+  --shadow-md: 0 3px 10px color-mix(in srgb, var(--color-shadow) 16%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, var(--color-shadow) 22%, transparent);
+  --line: 1px; --focus: 2px; --touch: 44px; --control: 36px;
+  --icon: 1.125rem; --mark: 2.125rem; --content-width: 1200px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font: var(--size-body)/1.55 var(--font-body); }
+h1,h2,h3,h4,h5,h6 { margin: 0 0 var(--space-2); font-family: var(--font-heading); font-weight: var(--font-heading-weight); line-height: 1.12; letter-spacing: -.015em; }
+h1 { font-size: var(--size-h1); } h2 { font-size: var(--size-h2); } h3 { font-size: var(--size-h3); }
+h4 { font-size: var(--size-h4); } h5 { font-size: var(--size-h5); } h6 { font-size: var(--size-h6); letter-spacing: .08em; text-transform: uppercase; }
+p { margin: 0 0 var(--space-3); }
+button, input { font: inherit; }
+:focus-visible { outline: var(--focus) solid var(--color-accent); outline-offset: var(--focus); }
+::selection { background: var(--color-accent-200); color: var(--color-accent-900); }
+.icon { width: var(--icon); height: var(--icon); flex: none; }
+.definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
+.shell { --edge: var(--margin-mobile); --gutter: var(--gutter-mobile); width: min(100% - 2 * var(--edge), var(--content-width)); margin-inline: auto; }
+.topbar { background: var(--color-surface); border-block-end: var(--line) solid var(--color-divider); }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); min-height: calc(var(--space-4) * 4); }
+.nav-brand { display: flex; align-items: center; gap: var(--space-2); margin-inline-end: auto; font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 1.125rem; line-height: 1.2; }
+.brand-mark { flex: none; display: grid; place-items: center; width: var(--mark); height: var(--mark); color: var(--color-on-accent); background: var(--color-accent); border-radius: var(--radius-lg); }
+.nav-actions, .account { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.location { font-size: var(--size-control); color: var(--color-accent); text-decoration: underline; text-underline-offset: var(--space-2); font-weight: var(--font-heading-weight); }
+.skip { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); z-index: 1; padding: var(--space-2); color: var(--color-accent); background: var(--color-surface); }
+.skip:not(:focus) { clip-path: inset(50%); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: var(--touch); cursor: pointer; text-decoration: none; font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: var(--size-control); line-height: 1.2; color: var(--color-text); background: transparent; border: var(--line) solid transparent; padding: var(--space-2) calc(var(--space-3) * 1.2); border-radius: var(--radius-md); }
+.btn svg { display: block; }
+.btn-primary { color: var(--color-accent); border-color: var(--color-accent); }
+.btn-primary:hover { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+.btn-primary:active { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+.btn-secondary { border-color: var(--color-control); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.btn-secondary:active { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.btn-ghost { color: var(--color-accent); padding-inline: var(--space-2); }
+.btn-ghost:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.btn-ghost:active { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+.btn-icon { width: var(--touch); height: var(--touch); padding: 0; }
+.btn-block { width: 100%; margin-top: var(--space-2); }
+.action { color: var(--color-on-accent); background: var(--color-accent); }
+.action:hover { background: var(--color-accent-600); }
+.action:active { background: var(--color-accent-700); }
+.field > label { display: block; font-size: var(--size-label); font-weight: var(--font-heading-weight); margin-bottom: var(--space-1); color: var(--color-text); }
+.input { width: 100%; min-height: var(--touch); padding: var(--space-1) var(--space-2); font: inherit; font-size: var(--size-control); color: var(--color-text); caret-color: var(--color-accent); background: transparent; border: var(--line) solid var(--color-control); border-radius: var(--radius-md); }
+.input:hover { border-color: var(--color-text); }
+.input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
+.input::placeholder { color: var(--color-muted); }
+.input[aria-invalid="true"] { border-color: var(--color-error); }
+.form-stack { display: grid; gap: var(--space-3); }
+.card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); border: var(--line) solid var(--color-divider); background: transparent; }
+.card-kicker { font-size: var(--size-kicker); letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent); font-weight: var(--font-heading-weight); }
+.card-title { margin: 0; font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: var(--size-card-title); line-height: 1.2; }
+.card-body { margin: 0; font-size: var(--size-h6); color: var(--color-muted); flex: 1; }
+.card-meta { display: flex; align-items: center; gap: var(--space-1); font-size: var(--size-caption); color: var(--color-muted); }
+.tag { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--size-caption); letter-spacing: .02em; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+.tag-accent { background: var(--color-accent-100); color: var(--color-accent-800); }
+.tag-neutral { background: var(--color-bg); color: var(--color-muted); border: var(--line) solid var(--color-divider); }
+.tag-success { background: var(--color-success-100); color: var(--color-success-800); }
+.tag .icon { width: .875rem; height: .875rem; }
+main.shell { padding-block: var(--space-6) var(--space-8); }
+.eyebrow { margin: 0; display: flex; align-items: center; gap: var(--space-2); color: var(--color-accent); font-size: var(--size-caption); font-weight: var(--font-heading-weight); text-transform: uppercase; letter-spacing: .12em; }
+.intro { color: var(--color-muted); max-inline-size: 56ch; }
+.sign-layout { display: grid; max-width: 1000px; margin-inline: auto; border: var(--line) solid var(--color-divider); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.sign-panel { display: grid; align-content: center; padding: var(--space-4); }
+.sign-content { width: min(100%, 400px); margin-inline: auto; }
+.sign-content h1, .list-heading h1 { margin-block-start: var(--space-2); }
+.sign-content .intro { margin-block-end: var(--space-6); }
+.hero { display: grid; align-content: space-between; gap: var(--space-4); padding: var(--space-6) var(--space-4); color: var(--color-panel-text); background: var(--color-panel); }
+.hero .eyebrow { color: var(--color-panel-art); }
+.hero-title { display: block; margin-block: var(--space-3) var(--space-2); font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: clamp(var(--size-h2), 5vw, var(--size-h1)); letter-spacing: -.035em; line-height: 1.12; max-width: 15ch; }
+.hero p:not(.eyebrow) { color: var(--color-panel-muted); margin: 0; max-width: 33ch; }
+.hero-art { display: block; inline-size: min(100%, 380px); height: auto; margin-inline: auto; color: var(--color-panel-art); }
+.hero-art .grid-line { stroke: var(--color-panel-line); }
+.hero-art .art-fill { fill: var(--color-panel); }
+.hero-art .art-wash { fill: var(--color-panel-art); fill-opacity: .11; }
+.hero-foot { display: flex; align-items: center; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: var(--line) solid var(--color-panel-line); color: var(--color-panel-muted); font-size: var(--size-h6); }
+.demo { margin-block-start: var(--space-6); background: var(--color-bg); }
+.demo p { overflow-wrap: anywhere; }
+code { font-family: var(--font-code); color: var(--color-text); }
+.error { margin: 0; padding: var(--space-2); color: var(--color-error-800); background: var(--color-error-100); border-inline-start: var(--focus) solid var(--color-error); font-size: var(--size-h6); border-radius: var(--radius-sm); }
+.error:empty { display: none; }
+.field .error { margin-block-start: var(--space-2); }
+.list-heading { padding-block-end: var(--space-4); margin-block-end: var(--space-4); border-block-end: var(--line) solid var(--color-divider); }
+.list-heading .intro { margin: 0; overflow-wrap: anywhere; }
+.workspace { max-width: 1000px; margin-inline: auto; }
+.list-layout { display: grid; gap: var(--space-6) var(--gutter); align-items: start; }
+.composer { padding: var(--space-4); border: var(--line) solid var(--color-divider); border-radius: var(--radius-lg); background: var(--color-surface); }
+.composer h2 { font-size: var(--size-h4); margin-bottom: var(--space-4); }
+.composer .btn { justify-self: start; }
+.tasks-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); justify-content: space-between; margin-block-end: var(--space-3); }
+.tasks-header h2 { margin: 0; font-size: var(--size-h3); }
+.count { font-size: var(--size-h6); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.task-items { display: grid; gap: var(--space-2); list-style: none; padding: 0; margin: 0; }
+.task { min-width: 0; }
+.task-layout { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.task-info { display: grid; gap: var(--space-2); overflow-wrap: anywhere; min-width: 0; }
+.task-status { justify-self: start; }
+.empty { align-items: start; padding-block: var(--space-8); }
+.empty-mark { display: grid; place-items: center; width: var(--touch); height: var(--touch); border: var(--line) solid var(--color-divider); border-radius: var(--radius-md); background: var(--color-accent-100); color: var(--color-accent); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+@media (min-width: 640px) {
+  .shell { --edge: var(--margin-tablet); --gutter: var(--gutter-wide); }
+  main.shell { padding-block-start: var(--space-8); }
+  .sign-panel, .hero { padding: var(--space-8); }
+  .sign-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { order: -1; }
+}
+@media (min-width: 1024px) {
+  .shell { --edge: var(--margin-desktop); }
+  main.shell { padding-block-start: calc(var(--space-8) + var(--space-6)); }
+  .sign-panel, .hero { padding: calc(var(--space-8) + var(--space-2)); }
+  .list-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+}
+</style>
+</head>
+<body>
+<svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="icon-list" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2m1 10 2 2 4-4"/></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.5 6.5 0 0 0 8.268 8.267c.344-.215.825-.004.803.402"/></symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <nav class="nav shell" aria-label="Main navigation">
+    <span class="nav-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-list"/></svg></span>Employee To-Do List</span>
+    <span class="location" id="location" aria-current="page">Sign in</span>
+    <div class="nav-actions">
+      <button id="sign-out" class="btn btn-ghost" type="button" hidden>Sign out</button>
+      <button id="theme" class="btn btn-secondary btn-icon" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-moon"/></svg></button>
+    </div>
+  </nav>
+</header>
+<main class="shell" id="main" tabindex="-1">
+  <section class="sign-layout" id="sign-screen" data-screen="sign-in" aria-labelledby="sign-heading">
+    <div class="sign-panel">
+      <div class="sign-content">
+        <p class="eyebrow">Employee access</p>
+        <h1 id="sign-heading" tabindex="-1">Sign in</h1>
+        <p class="intro">Use your work email and password to open your private task list.</p>
+        <form id="sign-form" class="form-stack" novalidate>
+          <p id="sign-error" class="error" role="alert"></p>
+          <div class="field">
+            <label for="email">Work email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required aria-describedby="sign-error">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="sign-error">
+          </div>
+          <button class="btn btn-primary btn-block action" type="submit">Sign in <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"/></svg></button>
+        </form>
+        <aside class="card demo" id="demo" aria-labelledby="demo-title">
+          <div class="card-kicker">Prototype only</div>
+          <h2 class="card-title" id="demo-title">Try a demo account</h2>
+          <p class="card-body">Sample list: <code>alex@example.com</code><br>Starts empty: <code>sam@example.com</code></p>
+          <p class="card-body">Password for either: <code>demo-work</code></p>
+        </aside>
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Your private workspace</p>
+        <p class="hero-title" style="color:inherit">Keep track of what’s next.</p>
+        <p>Capture work tasks and see what’s still open, all in one place.</p>
+      </div>
+      <svg class="hero-art" viewBox="0 0 360 250" fill="none" aria-hidden="true">
+        <path class="grid-line" d="M20 42h320M20 83h320M20 124h320M20 165h320M20 206h320M56 15v218m41-218v218m41-218v218m41-218v218m41-218v218m41-218v218m41-218v218" stroke-dasharray="2 5"/>
+        <rect class="art-fill grid-line" x="87" y="53" width="196" height="156" rx="7" stroke-width="1.5"/>
+        <rect class="art-fill" x="70" y="37" width="196" height="156" rx="7" stroke="currentColor" stroke-width="1.5"/>
+        <path class="grid-line" d="M71 73h194" stroke-width="1.5"/>
+        <path d="M87 55h45" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="247" cy="55" r="3" fill="currentColor"/>
+        <rect class="art-wash" x="84" y="84" width="167" height="27" rx="4"/>
+        <rect x="92" y="91" width="13" height="13" rx="2" stroke="currentColor"/>
+        <path d="m95 97 2 2 5-5m15 3h70" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect class="grid-line" x="84" y="117" width="167" height="27" rx="4"/>
+        <rect x="92" y="124" width="13" height="13" rx="2" stroke="currentColor"/>
+        <path d="M117 130h100" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
+        <rect class="grid-line" x="84" y="150" width="167" height="27" rx="4"/>
+        <rect x="92" y="157" width="13" height="13" rx="2" stroke="currentColor"/>
+        <path d="M117 163h83" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M306 59v17m-8-8h16M44 183v13m-6-6h12m208 37v12m-6-6h12" stroke="currentColor" stroke-linecap="round"/>
+      </svg>
+      <div class="hero-foot"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-lock"/></svg>One list, just for you</div>
+    </div>
+  </section>
+  <section class="workspace" id="list-screen" data-screen="my-tasks" aria-labelledby="list-heading" hidden>
+    <header class="list-heading">
+      <p class="eyebrow"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-lock"/></svg> Private workspace</p>
+      <h1 id="list-heading" tabindex="-1">My tasks</h1>
+      <p class="intro">Signed in as <span id="employee-email"></span></p>
+    </header>
+    <div class="list-layout">
+      <section class="composer" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add a task</h2>
+        <form id="task-form" class="form-stack" novalidate>
+          <div class="field">
+            <label for="task-title">Task title</label>
+            <input class="input" type="text" id="task-title" name="title" placeholder="e.g. Confirm the supply order" required aria-describedby="task-error">
+            <p id="task-error" class="error" role="alert"></p>
+          </div>
+          <button class="btn btn-primary action" type="submit"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-plus"/></svg> Add task</button>
+        </form>
+      </section>
+      <section aria-labelledby="tasks-heading">
+        <div class="tasks-header"><h2 id="tasks-heading">Task list</h2><span class="count" id="task-count"></span></div>
+        <div class="card empty" id="empty-state" hidden>
+          <div class="empty-mark"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-list"/></svg></div>
+          <h3 class="card-title">No tasks yet</h3>
+          <p class="card-body">Enter a task title and select Add task to get started.</p>
+        </div>
+        <ul class="task-items" id="tasks"></ul>
+        <p class="visually-hidden" id="task-feedback" role="status"></p>
+      </section>
+    </div>
+  </section>
+</main>
+<template id="task-template">
+  <li class="card task" tabindex="-1">
+    <div class="task-layout">
+      <div class="task-info"><h3 class="card-title"></h3><span class="tag task-status"></span></div>
+      <button type="button" class="btn btn-secondary complete"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check"/></svg> Mark complete</button>
+    </div>
+  </li>
+</template>
+<script type="application/json" id="buildiq-prototype-meta">
+{"prototype_only":[{"id":"demo-accounts","description":"Shows fictional sign-in credentials and which sample list each account starts with","selector":"#demo"},{"id":"demo-authentication","description":"Simulates successful or failed sign-in using fictional accounts; no credentials are sent","selector":null},{"id":"browser-storage","description":"Uses browser storage when available to retain separate demo task lists between sessions","selector":null},{"id":"sign-out-shortcut","description":"Ends the demo session so reviewers can test signing in again","selector":"#sign-out"}]}
+</script>
+<script>
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const accounts = {
+    'alex@example.com': [
+      {title: 'Confirm the supply order', complete: false},
+      {title: 'Prepare notes for the team check-in', complete: false},
+      {title: 'Send the updated coverage schedule', complete: true}
+    ],
+    'sam@example.com': []
+  };
+  const screens = [{key: 'sign-in', name: 'Sign in', tabs: []}, {key: 'my-tasks', name: 'My tasks', tabs: []}];
+  const storageKey = 'employee-to-do-list.prototype.tasks.v1';
+  let employee = null;
+  let lists = Object.create(null);
+  const signForm = byId('sign-form');
+  const email = byId('email');
+  const password = byId('password');
+  const signError = byId('sign-error');
+  const title = byId('task-title');
+  const titleError = byId('task-error');
+  const feedback = byId('task-feedback');
+  const theme = byId('theme');
+  const formatDate = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeZone: 'UTC'});
+  const formatDateTime = new Intl.DateTimeFormat(undefined, {year:'numeric', month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'UTC', timeZoneName:'short'});
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    for (const account of Object.keys(accounts)) {
+      if (Array.isArray(saved?.[account]) && saved[account].every((task) => task && typeof task.title === 'string' && typeof task.complete === 'boolean')) {
+        lists[account] = saved[account];
+      }
+    }
+  } catch {}
+
+  function getTasks() {
+    if (!employee) return [];
+    return (lists[employee] ??= accounts[employee].map((task) => ({...task})));
+  }
+
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(lists)); } catch {}
+  }
+
+  function resetError(output, ...fields) {
+    output.textContent = '';
+    for (const field of fields) field.removeAttribute('aria-invalid');
+  }
+
+  function renderTasks() {
+    const tasks = getTasks();
+    const items = byId('tasks');
+    items.replaceChildren();
+    byId('empty-state').hidden = tasks.length !== 0;
+    const open = tasks.filter((task) => !task.complete).length;
+    byId('task-count').textContent = `${open} open · ${tasks.length - open} complete`;
+    return tasks.map((task) => {
+      const item = byId('task-template').content.firstElementChild.cloneNode(true);
+      item.querySelector('h3').textContent = task.title;
+      const status = item.querySelector('.task-status');
+      status.textContent = task.complete ? 'Complete' : 'Open';
+      status.classList.add(task.complete ? 'tag-success' : 'tag-neutral');
+      const button = item.querySelector('.complete');
+      if (task.complete) {
+        button.remove();
+      } else {
+        button.setAttribute('aria-label', `Mark complete: ${task.title}`);
+        const owner = employee;
+        button.addEventListener('click', () => {
+          if (!employee || owner !== employee || !getTasks().includes(task) || task.complete) return;
+          task.complete = true;
+          save();
+          const index = getTasks().indexOf(task);
+          renderTasks()[index].focus();
+          feedback.textContent = `Marked complete: ${task.title}`;
+        });
+      }
+      items.append(item);
+      return item;
+    });
+  }
+
+  function render(account, focus = true) {
+    employee = account;
+    const signedIn = Boolean(employee);
+    signForm.reset();
+    byId('task-form').reset();
+    resetError(signError, email, password);
+    resetError(titleError, title);
+    feedback.textContent = '';
+    if (signedIn) {
+      byId('employee-email').textContent = employee;
+      renderTasks();
+    } else {
+      byId('employee-email').textContent = '';
+      byId('tasks').replaceChildren();
+      byId('task-count').textContent = '';
+      byId('empty-state').hidden = true;
+    }
+    byId('sign-screen').hidden = signedIn;
+    byId('list-screen').hidden = !signedIn;
+    byId('sign-out').hidden = !signedIn;
+    byId('location').textContent = signedIn ? 'My tasks' : 'Sign in';
+    if (focus) byId(signedIn ? 'list-heading' : 'sign-heading').focus();
+  }
+
+  signForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const account = email.value.trim().toLowerCase();
+    resetError(signError, email, password);
+    if (!account || !email.validity.valid || !password.value) {
+      const invalid = !account || !email.validity.valid ? email : password;
+      signError.textContent = invalid === email ? 'Enter a valid work email address.' : 'Enter your password.';
+      invalid.setAttribute('aria-invalid', 'true');
+      invalid.focus();
+    } else if (!Object.hasOwn(accounts, account) || password.value !== 'demo-work') {
+      signError.textContent = 'Unable to sign in. Check your work email and password and try again.';
+      password.focus();
+    } else {
+      render(account);
+    }
+  });
+
+  for (const field of [email, password]) {
+    field.addEventListener('input', () => resetError(signError, email, password));
+  }
+  byId('sign-out').addEventListener('click', () => render(null));
+  byId('task-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!employee) return;
+    const taskTitle = title.value.trim();
+    resetError(titleError, title);
+    if (!taskTitle) {
+      titleError.textContent = 'Enter a task title.';
+      title.setAttribute('aria-invalid', 'true');
+      title.focus();
+      return;
+    }
+    getTasks().unshift({title: taskTitle, complete: false});
+    save();
+    renderTasks();
+    title.value = '';
+    title.focus();
+    feedback.textContent = `Task added: ${taskTitle}`;
+  });
+  title.addEventListener('input', () => resetError(titleError, title));
+
+  theme.addEventListener('click', () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme !== 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.colorScheme = root.dataset.theme;
+    theme.setAttribute('aria-pressed', String(dark));
+    theme.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    theme.querySelector('use').setAttribute('href', dark ? '#icon-sun' : '#icon-moon');
+  });
+
+  document.querySelector('.skip').addEventListener('click', (event) => {
+    event.preventDefault();
+    byId('main').focus();
+  });
+
+  window.buildiqPrototype = {
+    personas: [],
+    setPersona() {},
+    screens,
+    show(screenKey) {
+      if (screenKey === 'sign-in') render(null);
+      if (screenKey === 'my-tasks') render(employee ?? 'alex@example.com');
+    },
+    dialogs: [],
+    openDialog() {},
+    formats: {
+      date: (isoDate) => formatDate.format(new Date(`${isoDate}T00:00:00Z`)),
+      dateTime: (epochMs) => formatDateTime.format(epochMs),
+      period: (year, quarter) => `Q${quarter} ${year}`
+    }
+  };
+})();
+</script>
+</body>
+</html>

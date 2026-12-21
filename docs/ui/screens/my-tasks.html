@@ -1,0 +1,40 @@
+<section class="workspace" id="list-screen" data-screen="my-tasks" aria-labelledby="list-heading">
+    <header class="list-heading">
+      <p class="eyebrow"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-lock"></use></svg> Private workspace</p>
+      <h1 id="list-heading" tabindex="-1">My tasks</h1>
+      <p class="intro">Signed in as <span id="employee-email">alex@example.com</span></p>
+    </header>
+    <div class="list-layout">
+      <section class="composer" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add a task</h2>
+        <form id="task-form" class="form-stack" novalidate="">
+          <div class="field">
+            <label for="task-title">Task title</label>
+            <input class="input" type="text" id="task-title" name="title" placeholder="e.g. Confirm the supply order" required="" aria-describedby="task-error" style="">
+            <p id="task-error" class="error" role="alert"></p>
+          </div>
+          <button class="btn btn-primary action" type="submit"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-plus"></use></svg> Add task</button>
+        </form>
+      </section>
+      <section aria-labelledby="tasks-heading">
+        <div class="tasks-header"><h2 id="tasks-heading">Task list</h2><span class="count" id="task-count">2 open · 1 complete</span></div>
+        <div class="card empty" id="empty-state" hidden="">
+          <div class="empty-mark"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-list"></use></svg></div>
+          <h3 class="card-title">No tasks yet</h3>
+          <p class="card-body">Enter a task title and select Add task to get started.</p>
+        </div>
+        <ul class="task-items" id="tasks"><li class="card task" tabindex="-1">
+    <div class="task-layout">
+      <div class="task-info"><h3 class="card-title">Confirm the supply order</h3><span class="tag task-status tag-neutral">Open</span></div>
+      <button type="button" class="btn btn-secondary complete" aria-label="Mark complete: Confirm the supply order"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check"></use></svg> Mark complete</button>
+    </div>
+  </li><li class="card task" tabindex="-1">
+    <div class="task-layout">
+      <div class="task-info"><h3 class="card-title">Prepare notes for the team check-in</h3><span class="tag task-status tag-neutral">Open</span></div>
+      <button type="button" class="btn btn-secondary complete" aria-label="Mark complete: Prepare notes for the team check-in"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check"></use></svg> Mark complete</button>
+    </div>
+  </li><!-- +1 similar --></ul>
+        <p class="visually-hidden" id="task-feedback" role="status"></p>
+      </section>
+    </div>
+  </section>
