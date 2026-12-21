@@ -62,3 +62,32 @@ class AuthSettings(RuntimeSettings):
     @property
     def cookie_secure(self) -> bool:
         return self.production
+
+
+class SeedPreviewSettings(RuntimeSettings):
+    """Preview login seed and credential display settings."""
+
+    seed_admin_email: str | None = Field(
+        default=None,
+        validation_alias="SEED_ADMIN_EMAIL",
+    )
+    seed_admin_password: str | None = Field(
+        default=None,
+        validation_alias="SEED_ADMIN_PASSWORD",
+    )
+    seed_admin_role: str = Field(
+        default="employee",
+        validation_alias="SEED_ADMIN_ROLE",
+    )
+    seed_initial_login: bool = Field(
+        default=False,
+        validation_alias="SEED_INITIAL_LOGIN",
+    )
+    seed_admin_force_reset: bool = Field(
+        default=False,
+        validation_alias="SEED_ADMIN_FORCE_RESET",
+    )
+    show_login_credentials: bool = Field(
+        default=False,
+        validation_alias="SHOW_LOGIN_CREDENTIALS",
+    )
