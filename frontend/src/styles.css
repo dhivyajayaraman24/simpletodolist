@@ -1,0 +1,297 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --text: #172822;
+  --muted: #4e645a;
+  --line: #cddbd3;
+  --accent: #176650;
+  --accent-weak: #e4f4ed;
+  --panel: #13372d;
+  --panel-text: #f1fbf6;
+  --error: #a83247;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #131917;
+  --surface: #1a231f;
+  --text: #ebf4ef;
+  --muted: #afc1b7;
+  --line: #3a5045;
+  --accent: #92ddbc;
+  --accent-weak: #1b3d31;
+  --panel: #0e2a22;
+  --panel-text: #ebf9f2;
+  --error: #f2a5b0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.topbar,
+.tasks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 5vw, 2.625rem);
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: 2rem;
+}
+
+h3 {
+  font-size: 1.18rem;
+}
+
+.eyebrow {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(320px, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+  align-items: stretch;
+}
+
+.illustration {
+  min-height: 540px;
+  border-radius: 7px;
+  background: var(--panel);
+  display: grid;
+  place-items: center;
+  color: var(--panel-text);
+}
+
+.check-panel {
+  width: min(72%, 330px);
+  display: grid;
+  gap: 22px;
+}
+
+.check-panel span {
+  display: block;
+  height: 56px;
+  border: 1px solid #3b6d5d;
+  border-radius: 7px;
+  position: relative;
+}
+
+.check-panel span::before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 12px;
+  left: 18px;
+  top: 17px;
+  border-left: 4px solid #87d5b3;
+  border-bottom: 4px solid #87d5b3;
+  transform: rotate(-45deg);
+}
+
+.surface {
+  min-height: 540px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  padding: clamp(20px, 5vw, 36px);
+}
+
+.stack,
+.tasks-view,
+.add-task {
+  display: grid;
+  gap: 18px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+input {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  padding: 0 12px;
+}
+
+.primary,
+.ghost,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.ghost,
+.icon-button {
+  background: transparent;
+  color: var(--text);
+}
+
+.icon-button {
+  width: 44px;
+}
+
+.primary svg,
+.ghost svg,
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.preview-credentials,
+.empty {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--accent-weak);
+  padding: 14px;
+}
+
+.preview-credentials {
+  display: grid;
+  gap: 4px;
+}
+
+.error {
+  color: var(--error);
+  font-weight: 700;
+}
+
+.muted,
+.empty {
+  color: var(--muted);
+}
+
+.task-list {
+  display: grid;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+}
+
+.task-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 16px;
+}
+
+.task-card h4 {
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.tag.open {
+  background: #fff2dc;
+  color: #533e10;
+}
+
+.tag.complete {
+  background: #e6f3e9;
+  color: #194730;
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .illustration {
+    min-height: 180px;
+  }
+
+  .tasks-header,
+  .task-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
