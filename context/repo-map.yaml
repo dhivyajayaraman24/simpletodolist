@@ -1,0 +1,79 @@
+schema_version: repo-map.v1
+commit: 177730b                      # repo commit this map describes; a mismatch flags a stale map
+
+protected:                           # paths the coding agent must not edit
+  - .codex/
+  - docs/prd.md
+  - docs/ard.md
+  - docs/ui/
+
+layers:
+  backend:
+    backend/api/__init__.py: "Backend package marker; documents the employee to-do list API package."
+    backend/api/accounts.py: "Operator account CLI and helpers: provision_account(), reset_password(), offboard_account() manage employee accounts, revoke sessions and delete offboarded tasks."
+    backend/api/auth.py: "Authentication router and helpers: POST/DELETE /api/session, password hashing/verification, session cookie handling, sign-in throttling and same-origin enforcement."
+    backend/api/db.py: "SQLAlchemy database layer: Account, SessionRecord and Task models, SQLite/PostgreSQL URL selection, engine/session helpers, Alembic schema creation and email normalization."
+    backend/api/main.py: "FastAPI entry point; creates app, registers auth/tasks routers, exposes /api/health and /api/preview/login-credentials, and serves the React build when present."
+    backend/api/seed_demo_access.py: "Preview seed command; creates schema, seeds an initial login account and sample open/completed tasks, supports force-reset and sanitized failure handling."
+    backend/api/settings.py: "Pydantic settings for runtime, database, authentication and preview seed environment variables, including production safeguards and SQLite fallback."
+    backend/api/tasks.py: "Owner-scoped task API: GET/POST /api/tasks and PUT /api/tasks/{task_id}/completion with title validation, account isolation and no-store response headers."
+    backend/migrations/env.py: "Alembic migration environment; reads the application database URL, applies PostgreSQL TLS connect args and runs offline/online migrations against api.db metadata."
+    backend/migrations/script.py.mako: "Alembic revision template with future annotations, revision metadata and upgrade/downgrade function placeholders."
+    backend/migrations/versions/2026_12_21_initial_schema.py: "Initial migration; creates account, session and task tables plus indexes and uniqueness constraints, with downgrade cleanup."
+
+  frontend:
+    frontend/src/App.jsx: "Top-level React shell; manages session loading, sign-in/sign-out, task refresh, theme toggling, focus restoration and routes between SignIn and Tasks views."
+    frontend/src/SignIn.jsx: "Sign-in screen; validates work email/password input, fetches optional preview credentials, submits credentials and shows generic authentication errors."
+    frontend/src/TaskCard.jsx: "Task list item component; displays title and Open/Complete status, exposes the mark-complete action for open tasks and renders per-task errors."
+    frontend/src/Tasks.jsx: "Private task workspace; counts open/completed tasks, validates and submits new titles, marks tasks complete, handles auth denial, refresh-needed states and empty list UI."
+    frontend/src/api.js: "Same-origin frontend API client; wraps session, task and preview credential fetch calls with sanitized messages, auth-denied flags and uncertain-write errors."
+    frontend/src/main.jsx: "React bootstrap; mounts App into #root under StrictMode and imports global styles."
+    frontend/src/styles.css: "Application stylesheet; defines light/dark theme tokens, shell layout, sign-in panels, task composer/list/card styling, forms, focus states and responsive rules."
+
+  tests:
+    backend/tests/__init__.py: "Backend tests package marker."
+    backend/tests/conftest.py: "pytest fixtures and helpers: isolated SQLite TestClient setup, account factory and same-origin sign-in helper."
+    backend/tests/test_accounts.py: "Unit tests for operator account tooling: provisioning, password reset session revocation and offboarding access/task cleanup."
+    backend/tests/test_auth.py: "Unit tests for authentication behavior: successful sign-in, generic failures, sign-out, session expiry/revocation/inactive denial and same-origin mutation checks."
+    backend/tests/test_seed_demo_access.py: "Unit tests for preview seeding: environment-gated account/sample creation, idempotency, force reset, credential display endpoint and sanitized DB failure handling."
+    backend/tests/test_task_completion.py: "Unit tests for task completion: persistence across sessions, repeated completion safety, signed-out/cross-site denial and cross-account isolation."
+    backend/tests/test_task_persistence.py: "Unit tests for health, authenticated task creation/listing, invalid title rejection and signed-out/cross-account read isolation."
+    e2e/features/feat-001-private-employee-to-do-list.feature: "Approved Gherkin scenarios for FEAT-001 covering sign-in, generic failures, task creation, invalid titles and persisted completion."
+    e2e/fixtures/feat-001-private-employee-to-do-list.seed.json: "Playwright seed data for FEAT-001: employee fixtures, task records, form inputs and FAC scenario mappings."
+    e2e/support/seed.ts: "Playwright support utilities; reads fixtures, resets the backend database with seeded accounts/tasks, opens sign-in, signs in and locates task cards."
+    e2e/tests/feat-001/fac-001.spec.ts: "Playwright FAC-001 test; verifies a provisioned employee signs in, lands on My tasks, sees their email and saved open task."
+    e2e/tests/feat-001/fac-002.spec.ts: "Playwright FAC-002 tests; verify wrong password and unknown email both show the generic sign-in failure and no task data."
+    e2e/tests/feat-001/fac-003.spec.ts: "Playwright FAC-003 test; verifies an employee with no tasks can add a nonblank first task and sees open/complete counts update."
+    e2e/tests/feat-001/fac-004.spec.ts: "Playwright FAC-004 tests; verify blank and whitespace-only titles show validation errors without changing the saved task list."
+    e2e/tests/feat-001/fac-005.spec.ts: "Playwright FAC-005 test; verifies marking a task complete updates the UI, disables repeat completion, survives sign-out and remains after sign-in."
+    frontend/src/smoke.test.cjs: "Minimal Jest smoke test confirming the frontend test harness is configured."
+
+  config:
+    .gitignore: "Repository ignore rules for dependency folders, build output, caches, coverage, local databases, environment files and harness validation reports."
+    backend/.bandit: "Bandit configuration excluding backend tests from security scans."
+    backend/alembic.ini: "Alembic configuration; sets migration script location, Python path and logging format for schema migrations."
+    backend/requirements.txt: "Pinned backend Python dependencies for FastAPI, SQLAlchemy, Alembic, PostgreSQL, pydantic settings, pytest and uvicorn."
+    buildiq.preview.json: "BuildIQ Preview Contract v1; declares FastAPI and React processes plus the backend preview seed command metadata without credential values."
+    e2e/.gitignore: "E2E ignore rules for Playwright reports, temporary databases and node_modules."
+    e2e/package.json: "Playwright package manifest with the test script and pinned @playwright/test dependency."
+    e2e/playwright.config.ts: "Playwright configuration; runs Chromium against FastAPI, builds the frontend via backend webServer setup and uses an isolated SQLite database URL."
+    frontend/eslint.config.cjs: "Frontend ESLint flat config for browser React JSX, hooks rules and CommonJS/Jest files, ignoring build and dependency output."
+    frontend/index.html: "Vite HTML entry document; defines root mount node, viewport/color-scheme metadata and module script for src/main.jsx."
+    frontend/jest.config.cjs: "Jest configuration for the frontend smoke test and coverage collection settings."
+    frontend/package.json: "Frontend npm manifest; defines Vite dev/build/preview scripts and React, lucide, Vite, ESLint and Jest dependencies."
+    frontend/vite.config.js: "Vite config; enables React plugin and proxies /api to BUILDIQ_API_ORIGIN or local FastAPI during development."
+
+  docs:
+    README.md: "Project overview and local setup guide for backend, frontend, preview seeding, tests and account operations."
+    context/repo-map.yaml: "Repository map; records protected paths, source commit and one-line descriptions for tracked non-lock project files."
+    docs/ard.md: "Architecture requirements document for the employee to-do list: system context, principles, FastAPI/React/PostgreSQL design and operational concerns."
+    docs/deployment-and-recovery.md: "Production deployment and recovery guidance, including environment variables, migrations, TLS database requirements, backups and account operations."
+    docs/prd.md: "Product requirements document defining the private employee to-do list scope, personas, functional requirements, acceptance criteria and rollout considerations."
+    docs/ui/components.css: "UI prototype component styles for buttons, forms, panels, sign-in and task-list screens using shared tokens."
+    docs/ui/digest.md: "UI design digest summarizing prototype screens, interaction states, accessibility notes and implementation handoff guidance."
+    docs/ui/manifest.json: "UI asset manifest mapping the approved prototype, screens, stylesheets and contract artifacts for the employee to-do list."
+    docs/ui/prototype.html: "Static UI prototype entry page for the private employee task app with sign-in and task-list references."
+    docs/ui/screens/my-tasks.html: "Static approved My tasks screen prototype showing signed-in task composer, counts, empty/list states and completion controls."
+    docs/ui/screens/sign-in.html: "Static approved Sign in screen prototype showing employee credential form, error state and private workspace framing."
+    docs/ui/tokens.css: "Shared UI design tokens for colors, spacing, type, radius, shadows and focus treatments used by prototype screens."
+    docs/ui/ui-contract.json: "UI contract describing app routes, screens, components, states, copy, accessibility expectations and acceptance mappings."
