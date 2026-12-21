@@ -1,6 +1,6 @@
 import { ListChecks, Plus, RotateCw } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { createTask } from './api.js';
+import { completeTask, createTask } from './api.js';
 import TaskCard from './TaskCard.jsx';
 
 function countTasks(tasks) {
@@ -21,12 +21,16 @@ export default function Tasks({
   onAuthDenied,
   onRefreshTasks,
   onTaskAdded,
+  onTaskCompleted,
 }) {
   const [title, setTitle] = useState('');
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
+  const [completionErrors, setCompletionErrors] = useState({});
+  const [pendingCompletionId, setPendingCompletionId] = useState('');
   const [needsRefresh, setNeedsRefresh] = useState(false);
+  const cardRefs = useRef({});
   const mountedRef = useRef(false);
   const titleRef = useRef(null);
   const titleId = useId();
@@ -99,6 +103,47 @@ export default function Tasks({
     }
   }
 
+  async function handleComplete(task) {
+    if (pendingCompletionId || needsRefresh) {
+      return;
+    }
+
+    setPendingCompletionId(task.id);
+    setCompletionErrors((current) => ({ ...current, [task.id]: '' }));
+    setError('');
+    setFeedback('');
+
+    try {
+      const completedTask = await completeTask(task.id);
+      if (!mountedRef.current || !onTaskCompleted(completedTask, sessionGeneration)) {
+        return;
+      }
+
+      setFeedback(`Marked complete: ${completedTask.title}`);
+      window.requestAnimationFrame(() => {
+        cardRefs.current[completedTask.id]?.focus();
+      });
+    } catch (requestError) {
+      if (!mountedRef.current) {
+        return;
+      }
+
+      if (requestError.authDenied) {
+        onAuthDenied();
+        return;
+      }
+
+      const message = requestError.message || 'Could not mark that task complete.';
+      setCompletionErrors((current) => ({ ...current, [task.id]: message }));
+      setFeedback(message);
+      setNeedsRefresh(Boolean(requestError.uncertain));
+    } finally {
+      if (mountedRef.current) {
+        setPendingCompletionId('');
+      }
+    }
+  }
+
   return (
     <section className="workspace-screen" aria-labelledby="screen-heading">
       <header className="list-heading">
@@ -166,7 +211,21 @@ export default function Tasks({
           ) : (
             <ul className="task-items">
               {tasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
+                <TaskCard
+                  key={task.id}
+                  ref={(element) => {
+                    if (element) {
+                      cardRefs.current[task.id] = element;
+                    } else {
+                      delete cardRefs.current[task.id];
+                    }
+                  }}
+                  disabled={Boolean(pendingCompletionId) || needsRefresh}
+                  error={completionErrors[task.id] || ''}
+                  pending={pendingCompletionId === task.id}
+                  task={task}
+                  onComplete={handleComplete}
+                />
               ))}
             </ul>
           )}

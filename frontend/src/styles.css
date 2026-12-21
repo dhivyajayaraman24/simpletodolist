@@ -349,6 +349,7 @@ svg {
 .task-list,
 .task-items,
 .task-info,
+.task-card,
 .empty-state {
   display: grid;
 }
@@ -459,6 +460,7 @@ input[aria-invalid='true'] {
 }
 
 .task-card {
+  gap: 14px;
   padding: 16px;
 }
 
@@ -471,6 +473,15 @@ input[aria-invalid='true'] {
 .task-info h3 {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.task-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.task-error {
+  font-size: 0.92rem;
 }
 
 .tag {

@@ -15,6 +15,9 @@ from api.main import app
 SEED_CREDENTIAL = "Seed Password 42"  # nosec B105
 IGNORED_SEED_CREDENTIAL = "Ignored New Password"  # nosec B105
 REPLACEMENT_SEED_CREDENTIAL = "Replacement Seed Password"  # nosec B105
+DATABASE_URL_CASES = ["sqlite"]
+if os.environ.get("TEST_POSTGRESQL_DATABASE_URL"):
+    DATABASE_URL_CASES.append("postgresql")
 
 
 def configure_seed_env(
@@ -40,7 +43,7 @@ def configure_seed_env(
     return work_email.strip().casefold()
 
 
-@pytest.fixture(params=["sqlite", "postgresql"])
+@pytest.fixture(params=DATABASE_URL_CASES)
 def configured_database_url(
     request: pytest.FixtureRequest,
     tmp_path: Path,
@@ -48,10 +51,7 @@ def configured_database_url(
     if request.param == "sqlite":
         return f"sqlite:///{tmp_path / 'seed.sqlite3'}"
 
-    database_url = os.environ.get("TEST_POSTGRESQL_DATABASE_URL")
-    if not database_url:
-        pytest.skip("TEST_POSTGRESQL_DATABASE_URL is not configured.")
-    return database_url
+    return os.environ["TEST_POSTGRESQL_DATABASE_URL"]
 
 
 def task_rows(account_id: str) -> list[tuple[str, bool]]:
