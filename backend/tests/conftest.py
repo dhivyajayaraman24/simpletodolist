@@ -7,6 +7,8 @@ from api import db as database
 from api.accounts import provision_account
 from api.main import app
 
+TEST_ACCOUNT_CREDENTIAL = "Correct Horse 42"  # nosec B105
+
 
 @pytest.fixture()
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
@@ -24,7 +26,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 def make_account(
     email: str = "employee@example.com",
-    password: str = "Correct Horse 42",
+    password: str = TEST_ACCOUNT_CREDENTIAL,
     role: str = "employee",
 ):
     return provision_account(email=email, password=password, role=role, operator="test")
@@ -33,7 +35,7 @@ def make_account(
 def sign_in(
     client: TestClient,
     email: str = "employee@example.com",
-    password: str = "Correct Horse 42",
+    password: str = TEST_ACCOUNT_CREDENTIAL,
 ):
     return client.post(
         "/api/session",

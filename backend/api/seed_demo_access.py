@@ -1,53 +1,117 @@
-"""Seed preview login access from backend environment values."""
+"""Seed preview login access and sample tasks from environment values."""
 
 from __future__ import annotations
 
-import os
 import sys
 
-from sqlalchemy import select
+from pydantic import ValidationError
+from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 
-from api.accounts import AccountOperationError, provision_account, reset_password
 from api.auth import hash_password
-from api.db import Account, canonical_email, create_schema, session_scope
+from api.db import (
+    Account,
+    SessionRecord,
+    Task,
+    canonical_email,
+    create_schema,
+    session_scope,
+    utc_now,
+)
+from api.settings import SeedPreviewSettings
+
+OPEN_SEED_TITLE = "Preview seed: open task"
+COMPLETE_SEED_TITLE = "Preview seed: completed task"
+SEED_FAILURE = (
+    "Could not seed preview access. Check database URL, schema "
+    "permissions, and seed configuration."
+)
+
+
+def _seed_task_missing(
+    account: Account,
+    title: str,
+    completed: bool,
+) -> Task | None:
+    for task in account.tasks:
+        if task.title == title:
+            return None
+    return Task(
+        owner_account_id=account.id,
+        title=title,
+        completed=completed,
+    )
+
+
+def seed_preview_access(
+    email: str,
+    password: str,
+    role: str,
+    force_reset: bool,
+) -> None:
+    """Create preview login and deterministic samples in one transaction."""
+
+    work_email = canonical_email(email)
+    with session_scope() as db:
+        account = db.scalar(select(Account).where(Account.email == work_email))
+        if account is None:
+            account = Account(
+                email=work_email,
+                password_hash=hash_password(password),
+                role=role,
+                is_active=True,
+            )
+            db.add(account)
+            db.flush()
+        elif force_reset:
+            account.password_hash = hash_password(password)
+            db.execute(
+                update(SessionRecord)
+                .where(SessionRecord.account_id == account.id)
+                .where(SessionRecord.revoked_at.is_(None))
+                .values(revoked_at=utc_now()),
+            )
+
+        open_task = _seed_task_missing(account, OPEN_SEED_TITLE, completed=False)
+        complete_task = _seed_task_missing(
+            account,
+            COMPLETE_SEED_TITLE,
+            completed=True,
+        )
+        for task in (open_task, complete_task):
+            if task is not None:
+                db.add(task)
 
 
 def main() -> int:
-    email = os.environ.get("SEED_ADMIN_EMAIL")
-    password = os.environ.get("SEED_ADMIN_PASSWORD")
-    role = os.environ.get("SEED_ADMIN_ROLE", "employee")
-    initial_login = os.environ.get("SEED_INITIAL_LOGIN", "true").casefold()
-    force_reset = os.environ.get("SEED_ADMIN_FORCE_RESET", "false").casefold()
+    try:
+        settings = SeedPreviewSettings()
+    except ValidationError:
+        print("Preview login seed configuration is invalid.", file=sys.stderr)
+        return 1
 
-    if initial_login not in {"1", "true", "yes"}:
+    if settings.production:
+        print(
+            "Preview login seed is not allowed in production.",
+            file=sys.stderr,
+        )
+        return 1
+    if not settings.seed_initial_login:
         return 0
-    if not email or not password:
+    if not settings.seed_admin_email or not settings.seed_admin_password:
         print("SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required.", file=sys.stderr)
         return 1
 
     try:
         create_schema()
-        work_email = canonical_email(email)
-        with session_scope() as db:
-            account = db.scalar(select(Account).where(Account.email == work_email))
-
-        if account is None:
-            provision_account(
-                email=work_email,
-                password=password,
-                role=role,
-                operator="seed",
-            )
-        elif force_reset in {"1", "true", "yes"}:
-            reset_password(email=work_email, password=password, operator="seed")
-        else:
-            with session_scope() as db:
-                current = db.scalar(select(Account).where(Account.email == work_email))
-                if current is not None and not current.password_hash:
-                    current.password_hash = hash_password(password)
-    except (AccountOperationError, SQLAlchemyError) as exc:
-        print(f"Could not seed preview access: {exc}", file=sys.stderr)
+        seed_preview_access(
+            email=settings.seed_admin_email,
+            password=settings.seed_admin_password,
+            role=settings.seed_admin_role,
+            force_reset=settings.seed_admin_force_reset,
+        )
+    except (RuntimeError, SQLAlchemyError):
+        print(SEED_FAILURE, file=sys.stderr)
         return 1
 
     return 0

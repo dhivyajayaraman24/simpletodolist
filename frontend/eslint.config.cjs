@@ -1,5 +1,6 @@
 const js = require('@eslint/js');
 const globals = require('globals');
+const react = require('eslint-plugin-react');
 const reactHooks = require('eslint-plugin-react-hooks');
 
 module.exports = [
@@ -23,10 +24,12 @@ module.exports = [
       },
     },
     plugins: {
+      react,
       'react-hooks': reactHooks,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      'react/jsx-uses-vars': 'error',
     },
   },
   {
