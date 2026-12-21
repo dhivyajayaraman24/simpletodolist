@@ -1,10 +1,14 @@
 export default function TaskCard({ task }) {
+  const statusText = task.completed ? 'Complete' : 'Open';
+
   return (
-    <article className="task-card">
-      <h4>{task.title}</h4>
-      <span className={task.completed ? 'tag complete' : 'tag open'}>
-        {task.completed ? 'Complete' : 'Open'}
-      </span>
-    </article>
+    <li className="task-card">
+      <div className="task-info">
+        <h3>{task.title}</h3>
+        <span className={task.completed ? 'tag complete' : 'tag open'}>
+          {statusText}
+        </span>
+      </div>
+    </li>
   );
 }
