@@ -165,6 +165,29 @@ export default function App() {
     return true;
   }
 
+  function handleTaskCompleted(task, sessionGeneration) {
+    if (
+      sessionGeneration !== requestIdRef.current
+      || sessionGeneration !== activeGenerationRef.current
+    ) {
+      return false;
+    }
+
+    setSession((current) => {
+      if (current.status !== 'signedIn' || current.generation !== sessionGeneration) {
+        return current;
+      }
+
+      return signedInSession(
+        current.email,
+        current.tasks.map((existing) => (existing.id === task.id ? task : existing)),
+        current.generation,
+      );
+    });
+
+    return true;
+  }
+
   async function handleSignedIn() {
     await loadTasks({ showLoading: true });
   }
@@ -262,6 +285,7 @@ export default function App() {
               onAuthDenied={handleAuthDenied}
               onRefreshTasks={() => loadTasks()}
               onTaskAdded={handleTaskAdded}
+              onTaskCompleted={handleTaskCompleted}
             />
           ) : null}
 

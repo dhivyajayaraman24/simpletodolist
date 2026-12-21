@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, ConfigDict, field_validator
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from api.auth import enforce_same_origin, get_current_account
@@ -15,6 +15,7 @@ from api.db import Account, Task, get_db
 router = APIRouter()
 AuthenticatedAccount = Annotated[Account, Depends(get_current_account)]
 DatabaseSession = Annotated[Session, Depends(get_db)]
+TASK_NOT_FOUND_DETAIL = "Task not found."
 
 
 class TaskCreateRequest(BaseModel):
@@ -87,3 +88,40 @@ def create_task(
     db.commit()
     db.refresh(task)
     return to_response(task)
+
+
+@router.put(
+    "/api/tasks/{task_id}/completion",
+    response_model=TaskResponse,
+    status_code=status.HTTP_200_OK,
+)
+def complete_task(
+    task_id: str,
+    request: Request,
+    response: Response,
+    account: AuthenticatedAccount,
+    db: DatabaseSession,
+) -> TaskResponse:
+    enforce_same_origin(request)
+    response.headers["Cache-Control"] = "no-store"
+    updated = db.execute(
+        update(Task)
+        .where(Task.id == task_id)
+        .where(Task.owner_account_id == account.id)
+        .values(completed=True)
+        .returning(Task.id, Task.title, Task.completed),
+    ).one_or_none()
+
+    if updated is None:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=TASK_NOT_FOUND_DETAIL,
+        )
+
+    db.commit()
+    return TaskResponse(
+        id=updated.id,
+        title=updated.title,
+        completed=updated.completed,
+    )

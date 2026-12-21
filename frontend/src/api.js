@@ -141,6 +141,37 @@ export async function createTask(title) {
   return response.json();
 }
 
+export async function completeTask(taskId) {
+  let response;
+
+  try {
+    response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/completion`, {
+      method: 'PUT',
+      credentials: 'same-origin',
+    });
+  } catch {
+    throw new ApiRequestError(
+      'We could not confirm whether the task changed. Refresh the list before trying again.',
+      { uncertain: true },
+    );
+  }
+
+  if (response.status === 401) {
+    throw new ApiRequestError('Authentication required.', {
+      status: response.status,
+      authDenied: true,
+    });
+  }
+
+  if (!response.ok) {
+    throw new ApiRequestError(await readError(response, 'Could not mark that task complete.'), {
+      status: response.status,
+    });
+  }
+
+  return response.json();
+}
+
 export async function getPreviewLoginCredentials() {
   let response;
 
