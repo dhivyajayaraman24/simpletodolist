@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "source_sha256": "fde5b67b9930a9601424aaf9e489670b297e05e783b4476cfb3bdf83b73607a8",
+  "fallback": false,
+  "personas": [],
+  "nav": [
+    {
+      "group": null,
+      "items": [
+        {
+          "label": "Switch to dark theme",
+          "screen": "sign-in"
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "key": "sign-in",
+      "name": "Sign in",
+      "tab": null,
+      "personas": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Sign in"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Work email",
+          "type": "email",
+          "required": true
+        },
+        {
+          "label": "Password",
+          "type": "password",
+          "required": true
+        }
+      ],
+      "actions": [
+        {
+          "label": "Sign in",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-primary",
+            "btn-block",
+            "action"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [],
+      "states": [],
+      "dialogs": []
+    },
+    {
+      "key": "my-tasks",
+      "name": "My tasks",
+      "tab": null,
+      "personas": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "My tasks"
+        },
+        {
+          "level": 2,
+          "text": "Add a task"
+        },
+        {
+          "level": 2,
+          "text": "Task list"
+        },
+        {
+          "level": 3,
+          "text": "Confirm the supply order"
+        },
+        {
+          "level": 3,
+          "text": "Prepare notes for the team check-in"
+        },
+        {
+          "level": 3,
+          "text": "Send the updated coverage schedule"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Task title",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "actions": [
+        {
+          "label": "Add task",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-primary",
+            "action"
+          ]
+        },
+        {
+          "label": "Mark complete",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary",
+            "complete"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [
+        "Open",
+        "Complete"
+      ],
+      "states": [],
+      "dialogs": []
+    }
+  ],
+  "dialogs": [],
+  "formats": {
+    "examples": [
+      {
+        "fn": "date",
+        "input": "2026-01-04",
+        "output": "Jan 4, 2026"
+      },
+      {
+        "fn": "date",
+        "input": "2027-01-04",
+        "output": "Jan 4, 2027"
+      },
+      {
+        "fn": "dateTime",
+        "input": 1799055000000,
+        "output": "Jan 4, 2027, 9:30 AM UTC"
+      },
+      {
+        "fn": "period",
+        "input": [
+          2027,
+          1
+        ],
+        "output": "Q1 2027"
+      }
+    ]
+  },
+  "fonts": {
+    "body": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "h1": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "btn": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  },
+  "prototype_only": [
+    {
+      "id": "demo-accounts",
+      "description": "Shows fictional sign-in credentials and which sample list each account starts with",
+      "selector": "#demo"
+    },
+    {
+      "id": "demo-authentication",
+      "description": "Simulates successful or failed sign-in using fictional accounts; no credentials are sent",
+      "selector": null
+    },
+    {
+      "id": "browser-storage",
+      "description": "Uses browser storage when available to retain separate demo task lists between sessions",
+      "selector": null
+    },
+    {
+      "id": "sign-out-shortcut",
+      "description": "Ends the demo session so reviewers can test signing in again",
+      "selector": "#sign-out"
+    }
+  ]
+}

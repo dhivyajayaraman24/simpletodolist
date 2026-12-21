@@ -1,0 +1,61 @@
+{
+  "featureId": "FEAT-001",
+  "featureName": "Private Employee To-Do List",
+  "resetFixturesBetweenScenarios": true,
+  "employees": [
+    {
+      "fixtureId": "employee_with_existing_open_task",
+      "workEmail": "alex.rivera@northwind.example",
+      "role": "employee"
+    },
+    {
+      "fixtureId": "employee_with_empty_list",
+      "workEmail": "jamie.chen@northwind.example",
+      "role": "employee"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_existing_open",
+      "title": "Prepare weekly status notes",
+      "completed": false,
+      "employeeFixture": "employee_with_existing_open_task"
+    }
+  ],
+  "inputs": {
+    "newTaskTitle": "Schedule benefits review",
+    "blankTaskTitle": "",
+    "whitespaceOnlyTaskTitle": "   ",
+    "unknownWorkEmail": "unknown.employee@northwind.example"
+  },
+  "scenarios": {
+    "FAC-001": {
+      "employeeFixture": "employee_with_existing_open_task",
+      "taskIds": [
+        "task_existing_open"
+      ]
+    },
+    "FAC-002": {
+      "knownEmployeeFixture": "employee_with_existing_open_task",
+      "unknownWorkEmailInput": "unknownWorkEmail"
+    },
+    "FAC-003": {
+      "employeeFixture": "employee_with_empty_list",
+      "newTitleInput": "newTaskTitle"
+    },
+    "FAC-004": {
+      "employeeFixture": "employee_with_existing_open_task",
+      "initialTaskIds": [
+        "task_existing_open"
+      ],
+      "invalidTitleInputs": [
+        "blankTaskTitle",
+        "whitespaceOnlyTaskTitle"
+      ]
+    },
+    "FAC-005": {
+      "employeeFixture": "employee_with_existing_open_task",
+      "completionTaskId": "task_existing_open"
+    }
+  }
+}

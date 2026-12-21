@@ -1,0 +1,37 @@
+{
+  "source_sha256": "fde5b67b9930a9601424aaf9e489670b297e05e783b4476cfb3bdf83b73607a8",
+  "files": [
+    {
+      "path": "components.css",
+      "size": 11199
+    },
+    {
+      "path": "digest.md",
+      "size": 1206
+    },
+    {
+      "path": "screens/my-tasks.html",
+      "size": 3225
+    },
+    {
+      "path": "screens/my-tasks.png",
+      "size": 55305
+    },
+    {
+      "path": "screens/sign-in.html",
+      "size": 3634
+    },
+    {
+      "path": "screens/sign-in.png",
+      "size": 71916
+    },
+    {
+      "path": "tokens.css",
+      "size": 4230
+    },
+    {
+      "path": "ui-contract.json",
+      "size": 3866
+    }
+  ]
+}

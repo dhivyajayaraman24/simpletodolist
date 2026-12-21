@@ -1,0 +1,48 @@
+<section class="sign-layout" id="sign-screen" data-screen="sign-in" aria-labelledby="sign-heading">
+    <div class="sign-panel">
+      <div class="sign-content">
+        <p class="eyebrow">Employee access</p>
+        <h1 id="sign-heading" tabindex="-1">Sign in</h1>
+        <p class="intro">Use your work email and password to open your private task list.</p>
+        <form id="sign-form" class="form-stack" novalidate="">
+          <p id="sign-error" class="error" role="alert"></p>
+          <div class="field">
+            <label for="email">Work email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required="" aria-describedby="sign-error">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required="" aria-describedby="sign-error">
+          </div>
+          <button class="btn btn-primary btn-block action" type="submit">Sign in <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></button>
+        </form>
+        
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Your private workspace</p>
+        <p class="hero-title" style="color:inherit">Keep track of what’s next.</p>
+        <p>Capture work tasks and see what’s still open, all in one place.</p>
+      </div>
+      <svg class="hero-art" viewBox="0 0 360 250" fill="none" aria-hidden="true">
+        <path class="grid-line" d="M20 42h320M20 83h320M20 124h320M20 165h320M20 206h320M56 15v218m41-218v218m41-218v218m41-218v218m41-218v218m41-218v218m41-218v218" stroke-dasharray="2 5"></path>
+        <rect class="art-fill grid-line" x="87" y="53" width="196" height="156" rx="7" stroke-width="1.5"></rect>
+        <rect class="art-fill" x="70" y="37" width="196" height="156" rx="7" stroke="currentColor" stroke-width="1.5"></rect>
+        <path class="grid-line" d="M71 73h194" stroke-width="1.5"></path>
+        <path d="M87 55h45" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+        <circle cx="247" cy="55" r="3" fill="currentColor"></circle>
+        <rect class="art-wash" x="84" y="84" width="167" height="27" rx="4"></rect>
+        <rect x="92" y="91" width="13" height="13" rx="2" stroke="currentColor"></rect>
+        <path d="m95 97 2 2 5-5m15 3h70" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <rect class="grid-line" x="84" y="117" width="167" height="27" rx="4"></rect>
+        <rect x="92" y="124" width="13" height="13" rx="2" stroke="currentColor"></rect>
+        <path d="M117 130h100" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"></path>
+        <rect class="grid-line" x="84" y="150" width="167" height="27" rx="4"></rect>
+        <rect x="92" y="157" width="13" height="13" rx="2" stroke="currentColor"></rect>
+        <path d="M117 163h83" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"></path>
+        <path d="M306 59v17m-8-8h16M44 183v13m-6-6h12m208 37v12m-6-6h12" stroke="currentColor" stroke-linecap="round"></path>
+      </svg>
+      <div class="hero-foot"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-lock"></use></svg>One list, just for you</div>
+    </div>
+  </section>
